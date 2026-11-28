@@ -5,6 +5,8 @@
 [![Watch Video Demo](https://img.shields.io/badge/YouTube-Watch%20Video%20Demo-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/VO9LX2Ts0bk?si=K2o7Zo3_z16ssm4b)
 [![License: All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-red?style=for-the-badge)](./LICENSE)
 [![Code of Conduct](https://img.shields.io/badge/Code%20of%20Conduct-Contributor%20Covenant%202.1-4baaaa.svg?style=for-the-badge)](./CODE_OF_CONDUCT.md)
+[![Contributing](https://img.shields.io/badge/Contributing-Guidelines%20%26%20Rights-2e7d32?style=for-the-badge)](./CONTRIBUTING.md)
+[![Security Policy](https://img.shields.io/badge/Security-Policy-green?style=for-the-badge&logo=shield)](./SECURITY.md)
 [![Founder: Kishan Sah](https://img.shields.io/badge/Founder-Kishan%20Sah-0A66C2?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/kishan-sah-b97a73315/)
 [![Tech Stack: React 17](https://img.shields.io/badge/Frontend-React%2017-61DAFB?style=for-the-badge&logo=react)](https://reactjs.org/)
 [![State: Redux](https://img.shields.io/badge/State-Redux-764ABC?style=for-the-badge&logo=redux)](https://redux.js.org/)
