@@ -58,6 +58,8 @@ const Login = ({ onClick }) => {
   async function Login(e) {
     //request to server
     e.preventDefault();
+    setError(false);
+    setSuccess(false);
     setLoading(true);
     try {
       const data2 = await postLoginDataEmail({ email, password });
@@ -70,6 +72,7 @@ const Login = ({ onClick }) => {
       return;
     } catch (err) {
       setSuccess(false);
+      setError(true);
       setLoading(false);
       setMessage(
         typeof err === "string" ? err : "Server Issue, Try again later"
@@ -292,6 +295,7 @@ const Login = ({ onClick }) => {
                 type="text"
               />
               <button
+                type="button"
                 className="px-6 py-1 mx-auto rounded-lg text-white text-xl font-semibold bg-[#219653] hover:opacity-90"
                 onClick={() => handleLoginPhone()}
               >
