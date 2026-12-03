@@ -35,6 +35,7 @@ instance.interceptors.response.use(
       error.config.baseURL = undefined;
       return axios.request(error.config);
     }
+    return Promise.reject(error);
   }
 );
 

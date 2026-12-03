@@ -60,6 +60,11 @@ const Login = ({ onClick }) => {
     e.preventDefault();
     setError(false);
     setSuccess(false);
+    if (!email.trim() || !password.trim()) {
+      setError(true);
+      setMessage("Please enter your email and password.");
+      return;
+    }
     setLoading(true);
     try {
       const data2 = await postLoginDataEmail({ email, password });
@@ -126,16 +131,15 @@ const Login = ({ onClick }) => {
     localStorage.setItem("isLoggedIn", true);
     Cookies.set("access-token", data.data.tokens.access, {
       path: "/",
-      expires: new Date().setDate(new Date().getDate() + 1)
+      expires: 1
     });
     Cookies.set("refresh-token", data.data.tokens.refresh, {
       path: "/",
-      expires: new Date().setDate(new Date().getDate() + 1)
+      expires: 1
     });
-    console.log(data);
     Cookies.set("uuid", data.data.uuid, {
       path: "/",
-      expires: new Date().setDate(new Date().getDate() + 1)
+      expires: 1
     });
     Cookies.set("user", data);
     console.log(Cookies.get("user"));
