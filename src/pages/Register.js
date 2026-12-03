@@ -38,15 +38,18 @@ const Register = ({ onClick }) => {
   const [pin_code, setPincode] = useState("");
   const [phone_number, setPhoneNumber] = useState("");
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [message, setMessage] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
 
   const navigate = useNavigate();
 
   async function Register(e) {
-    //request to server
     e.preventDefault();
+    setErrorMsg("");
+    setMessage("");
+
     if (
       isEmpty(first_name) ||
       isEmpty(email) ||
@@ -55,15 +58,18 @@ const Register = ({ onClick }) => {
       isEmpty(phone_number) ||
       isEmpty(last_name)
     ) {
-      return <ErrorMsg msg="Please Fill in all the details" />;
+      setErrorMsg("Please fill in all the required details.");
+      return;
     }
 
     if (!isEmail(email)) {
-      return <ErrorMsg msg="Enter a valid Email" />;
+      setErrorMsg("Please enter a valid email address.");
+      return;
     }
 
-    if (!isValidPassword(password)) {
-      return <ErrorMsg msg="Password must be atleast 4 characters long" />;
+    if (!isValidPassword(password) || password.length < 6) {
+      setErrorMsg("Password must be at least 6 characters long.");
+      return;
     }
 
     try {
@@ -76,22 +82,27 @@ const Register = ({ onClick }) => {
         pin_code,
         phone_number
       });
-      console.log(data);
-      // useDispatch(getSaveProfileAction(data.data));
-      if (!data.success) {
-      } else {
-        setSuccess(data.success);
-        setMessage(data.message);
-        setLoading(false);
+      setLoading(false);
+      if (data?.success) {
+        setSuccess(true);
+        setMessage(data.message || "Registered successfully!");
+        if (onClick) onClick(false);
         navigate({
-          pathname: "../verify-otp",
+          pathname: "/verify-otp",
           search: `?${createSearchParams({
             phone_number: phone_number
           })}`
         });
+      } else {
+        setErrorMsg(data?.message || "Registration failed. Please try again.");
       }
     } catch (error) {
-      error && setMessage("Server Issue, Try again later");
+      setLoading(false);
+      setErrorMsg(
+        typeof error === "string"
+          ? error
+          : "Registration failed. Please check your details or Supabase configuration."
+      );
       console.log(error);
     }
   }
@@ -176,17 +187,20 @@ const Register = ({ onClick }) => {
               required={true}
             />
             <button
-              className="px-6 py-1 w-32 mx-auto rounded-lg text-white text-xl font-semibold bg-[#219653] hover:opacity-90"
+              className="px-6 py-1 w-32 mx-auto rounded-lg text-white text-xl font-semibold bg-[#219653] hover:opacity-90 disabled:opacity-60"
               type="submit"
+              disabled={loading}
             >
-              Register
+              {loading ? "Saving..." : "Register"}
             </button>
-            {!success && (
-              <p className="text-center text-green-400">{message}</p>
+            {errorMsg && (
+              <p className="text-center text-red-500 font-medium mt-3">
+                {errorMsg}
+              </p>
             )}
             {success && (
-              <p className="text-center text-green-400">
-                Registered successfully!
+              <p className="text-center text-green-600 font-medium mt-3">
+                {message || "Registered successfully!"}
               </p>
             )}
           </form>

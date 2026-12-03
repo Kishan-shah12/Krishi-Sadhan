@@ -71,7 +71,9 @@ const Login = ({ onClick }) => {
     } catch (err) {
       setSuccess(false);
       setLoading(false);
-      setMessage("Server Issue, Try again later");
+      setMessage(
+        typeof err === "string" ? err : "Server Issue, Try again later"
+      );
       console.log(err);
     }
   }
@@ -89,7 +91,9 @@ const Login = ({ onClick }) => {
     } catch (err) {
       setSuccess(false);
       setLoading(false);
-      setMessage("Server Issue, Try again later");
+      setMessage(
+        typeof err === "string" ? err : "Server Issue, Try again later"
+      );
       console.log(err);
     }
   }
@@ -141,6 +145,7 @@ const Login = ({ onClick }) => {
     );
     dispatch(getSaveProfileAction(data));
     setLoading(false);
+    if (onClick) onClick(false);
     navigate("/");
   }
 
