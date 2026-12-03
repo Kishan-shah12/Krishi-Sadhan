@@ -62,12 +62,7 @@ const BookingRequest = () => {
     console.log(output, "output");
 
     const handleAccept = async (id, status) => {
-        // await BookingUpdate('Accepted', id);
-        const headers = {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${Cookies.get('access-token')}`
-        };
-        await axios.patch(`${API_BASE_URL}/api/booking/update/${id}/` , { status }, { headers });
+        await BookingUpdate(status, id);
         alert('Booking has been confirmed');
     }
     

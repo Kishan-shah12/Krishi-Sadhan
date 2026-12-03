@@ -15,15 +15,15 @@
 
 import axios from "axios";
 
-const SUPABASE_URL = process.env.REACT_APP_SUPABASE_URL;
-const SUPABASE_ANON_KEY = process.env.REACT_APP_SUPABASE_ANON_KEY;
+export const SUPABASE_URL = process.env.REACT_APP_SUPABASE_URL;
+export const SUPABASE_ANON_KEY = process.env.REACT_APP_SUPABASE_ANON_KEY;
 
 export const isSupabaseConfigured = () =>
   Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
-const getHeaders = () => ({
+export const getSupabaseHeaders = (accessToken) => ({
   apikey: SUPABASE_ANON_KEY,
-  Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+  Authorization: `Bearer ${accessToken || SUPABASE_ANON_KEY}`,
   "Content-Type": "application/json",
 });
 
@@ -34,7 +34,7 @@ export const fetchMessages = async (room = "roomB") => {
   try {
     const res = await axios.get(
       `${SUPABASE_URL}/rest/v1/messages?room=eq.${encodeURIComponent(room)}&select=id,user_name,message,created_at&order=created_at.asc`,
-      { headers: getHeaders() }
+      { headers: getSupabaseHeaders() }
     );
     return res.data || [];
   } catch (err) {
@@ -53,7 +53,7 @@ export const sendMessage = async ({ user = "Avi", message, room = "roomA" }) => 
       { user_name: user, message, room },
       {
         headers: {
-          ...getHeaders(),
+          ...getSupabaseHeaders(),
           Prefer: "return=representation",
         },
       }

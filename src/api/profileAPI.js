@@ -13,14 +13,30 @@
  * ==============================================================================
  */
 
-// import axios from "axios";
+import axios from "axios";
 import instance from "./config";
-// import Cookies from "js-cookie";
 import { API_BASE_URL } from "./baseUrl";
+import {
+  SUPABASE_URL,
+  getSupabaseHeaders,
+  isSupabaseConfigured,
+} from "../supabase";
 
 const url = API_BASE_URL;
 
 export const getProfile = async ({ uuid, accessToken }) => {
+  if (isSupabaseConfigured()) {
+    try {
+      const res = await axios.get(
+        `${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(uuid)}&select=*`,
+        { headers: getSupabaseHeaders(accessToken) }
+      );
+      return Promise.resolve({ data: res.data?.[0] || null });
+    } catch (err) {
+      return Promise.reject(err.response?.data?.msg);
+    }
+  }
+
   const headers = {
     "Content-Type": "application/json",
     Authorization: `Bearer ${accessToken}`,

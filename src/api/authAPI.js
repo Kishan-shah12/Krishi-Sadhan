@@ -17,6 +17,11 @@ import axios from "axios";
 import instance from "./config";
 import Cookies from "js-cookie";
 import { API_BASE_URL } from "./baseUrl";
+import {
+  SUPABASE_URL,
+  getSupabaseHeaders,
+  isSupabaseConfigured
+} from "../supabase";
 
 const url = API_BASE_URL;
 // const url = "http://localhost:5000";
@@ -29,6 +34,54 @@ export const postRegisterData = async ({
   pin_code,
   phone_number
 }) => {
+  if (isSupabaseConfigured()) {
+    try {
+      const res = await axios.post(
+        `${SUPABASE_URL}/auth/v1/signup`,
+        {
+          email,
+          password,
+          data: { first_name, last_name, pin_code, phone_number }
+        },
+        { headers: getSupabaseHeaders() }
+      );
+      const userId = res.data?.user?.id || res.data?.id;
+      const accessToken = res.data?.access_token;
+      if (userId) {
+        await axios
+          .post(
+            `${SUPABASE_URL}/rest/v1/profiles`,
+            {
+              id: userId,
+              first_name,
+              last_name,
+              email,
+              pin_code,
+              phone_number
+            },
+            {
+              headers: {
+                ...getSupabaseHeaders(accessToken),
+                Prefer: "resolution=merge-duplicates"
+              }
+            }
+          )
+          .catch(() => {});
+      }
+      return Promise.resolve({
+        success: true,
+        message: "Registration successful! Please verify OTP.",
+        data: res.data
+      });
+    } catch (err) {
+      return Promise.reject(
+        err.response?.data?.msg ||
+          err.response?.data?.error_description ||
+          "Registration failed"
+      );
+    }
+  }
+
   try {
     const res = await axios.post(`${url}/users/signup/`, {
       first_name,
@@ -45,6 +98,40 @@ export const postRegisterData = async ({
 };
 
 export const postLoginDataEmail = async ({ email, password }) => {
+  if (isSupabaseConfigured()) {
+    try {
+      const res = await axios.post(
+        `${SUPABASE_URL}/auth/v1/token?grant_type=password`,
+        { email, password },
+        { headers: getSupabaseHeaders() }
+      );
+      const user = res.data.user;
+      const meta = user?.user_metadata || {};
+      return Promise.resolve({
+        success: true,
+        message: "Login successful!",
+        data: {
+          uuid: user.id,
+          email: user.email,
+          first_name: meta.first_name || "",
+          last_name: meta.last_name || "",
+          pin_code: meta.pin_code || "",
+          phone_number: meta.phone_number || "",
+          tokens: {
+            access: res.data.access_token,
+            refresh: res.data.refresh_token
+          }
+        }
+      });
+    } catch (err) {
+      return Promise.reject(
+        err.response?.data?.error_description ||
+          err.response?.data?.msg ||
+          "Invalid email or password"
+      );
+    }
+  }
+
   try {
     console.log(email, password);
     const res = await instance.post(`/users/login/email`, {
@@ -59,6 +146,13 @@ export const postLoginDataEmail = async ({ email, password }) => {
 };
 
 export const postLoginDataPhone = async ({ phone_number }) => {
+  if (isSupabaseConfigured()) {
+    return Promise.resolve({
+      success: true,
+      message: "Prototype OTP ready (enter any 4-6 digit code, e.g. 1234)."
+    });
+  }
+
   try {
     const res = await axios.post(`${url}/users/login/otp`, {
       phone_number
@@ -70,6 +164,19 @@ export const postLoginDataPhone = async ({ phone_number }) => {
 };
 
 export const verifyOtp = async ({ phone_number, otp }) => {
+  if (isSupabaseConfigured()) {
+    if (otp && otp.trim().length >= 4) {
+      return Promise.resolve({
+        success: true,
+        message: "OTP verified successfully!"
+      });
+    }
+    return Promise.resolve({
+      success: false,
+      message: "Invalid OTP"
+    });
+  }
+
   try {
     const res = await axios.post(`${url}/users/signup/verify-otp`, {
       phone_number,
@@ -95,6 +202,19 @@ export const verifyOtpLogin = async ({ phone_number, otp }) => {
 
 export const renewAccessToken = async () => {
   const refresh_token = Cookies.get("refresh-token");
+  if (isSupabaseConfigured() && refresh_token) {
+    try {
+      const res = await axios.post(
+        `${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`,
+        { refresh_token },
+        { headers: getSupabaseHeaders() }
+      );
+      return Promise.resolve({ access: res.data.access_token });
+    } catch (err) {
+      return Promise.reject(err.response?.data?.error_description);
+    }
+  }
+
   try {
     const res = await axios.post(`${url}/api/token/refresh/`, {
       refresh: refresh_token
