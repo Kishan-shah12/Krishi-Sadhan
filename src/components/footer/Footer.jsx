@@ -116,7 +116,7 @@ const Footer = () => {
             />
           </div>
           <p className="text-lg ml-6 text-white">
-            Made by : <strong>Team Gryffindor</strong>
+            © 2026 <strong>Kishan Sah</strong>. All Rights Reserved.
           </p>
         </div>
         <div className="flex-1 flex mr-6">

@@ -1,7 +1,7 @@
 # Testing Guidelines
 
 ## Overview
-This document outlines the testing standards, strategies, and best practices for the **Krishi Sadhan** (Team Gryffindor) Smart India Hackathon 2022 project. These guidelines ensure comprehensive test coverage, maintainable test code, and reliable quality assurance processes.
+This document outlines the testing standards, strategies, and best practices for the **Krishi Sadhan** project. These guidelines ensure comprehensive test coverage, maintainable test code, and reliable quality assurance processes.
 
 ---
 
@@ -1953,4 +1953,4 @@ jobs:
 
 ---
 
-*Last Updated: November 2026 | Team Gryffindor - SIH 2022*
+*Last Updated: November 2026 | Kishan Sah - Krishi Sadhan*
