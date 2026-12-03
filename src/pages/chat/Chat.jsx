@@ -14,35 +14,40 @@
  */
 
 import React, { useEffect, useState } from "react";
-import db from "../../firebase";
-import firebase from "firebase/compat/app";
+import { fetchMessages, sendMessage, isSupabaseConfigured } from "../../supabase";
 
 const Chat = () => {
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([]);
-  const handleMessage = (e) => {
+
+  const handleMessage = async (e) => {
     e.preventDefault();
-    // const x=Math.random()*100;
-    db.collection('roomA')
-      .add({
-        user: "Avi",
-        message: message,
-        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-      })
-      .catch((err) => console.log("error in firebase", err));
+    const trimmed = message.trim();
+    if (!trimmed) return;
+
+    if (isSupabaseConfigured()) {
+      const saved = await sendMessage({ user: "Avi", message: trimmed, room: "roomA" });
+      if (saved) {
+        setMessages((prev) => [...prev, saved]);
+      }
+    } else {
+      setMessages((prev) => [...prev, { id: Date.now(), message: trimmed }]);
+    }
+    setMessage("");
   };
 
   useEffect(() => {
-    db.collection('roomB').orderBy('timestamp', 'asc').onSnapshot((snapshot) => 
-        setMessages(
-            snapshot.docs.map(message => ({
-                id: message.id,
-                message: message.data().message
-            }))
-        )
-    )
-  }, [])
-  console.log(messages);
+    if (!isSupabaseConfigured()) return;
+
+    const loadMessages = async () => {
+      const data = await fetchMessages("roomB");
+      setMessages(data);
+    };
+
+    loadMessages();
+    const intervalId = setInterval(loadMessages, 3000);
+    return () => clearInterval(intervalId);
+  }, []);
   
 
   return (

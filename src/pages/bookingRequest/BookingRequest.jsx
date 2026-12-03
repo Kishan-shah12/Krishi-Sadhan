@@ -24,6 +24,7 @@ import { BookingListRequest, BookingUpdate } from '../../api/bookingAPI';
 import { useNavigate, useParams } from 'react-router-dom';
 import Cookies from 'js-cookie';
 import axios from 'axios';
+import { API_BASE_URL } from '../../api/baseUrl';
 
 
 const BookingRequest = () => {
@@ -66,7 +67,7 @@ const BookingRequest = () => {
             "Content-Type": "application/json",
             Authorization: `Bearer ${Cookies.get('access-token')}`
         };
-        await axios.patch(`https://krishi-sadhan-app.herokuapp.com/api/booking/update/${id}/` , { status }, { headers });
+        await axios.patch(`${API_BASE_URL}/api/booking/update/${id}/` , { status }, { headers });
         alert('Booking has been confirmed');
     }
     

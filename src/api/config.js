@@ -16,8 +16,10 @@
 import Cookies from "js-cookie";
 import axios from "axios";
 import { renewAccessToken } from "./authAPI";
+import { API_BASE_URL } from "./baseUrl";
+
 const instance = axios.create({
-  baseURL: process.env.REACT_APP_API_BASE_URL || "https://krishi-sadhan-app.herokuapp.com",
+  baseURL: API_BASE_URL,
 });
 
 instance.interceptors.response.use(

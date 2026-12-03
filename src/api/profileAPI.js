@@ -16,8 +16,9 @@
 // import axios from "axios";
 import instance from "./config";
 // import Cookies from "js-cookie";
+import { API_BASE_URL } from "./baseUrl";
 
-const url = "https://krishi-sadhan-app.herokuapp.com";
+const url = API_BASE_URL;
 
 export const getProfile = async ({ uuid, accessToken }) => {
   const headers = {
