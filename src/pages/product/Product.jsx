@@ -26,6 +26,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { format } from 'date-fns';
 import instance from '../../api/config';
 import Cookies from "js-cookie";
+import item1 from '../../img/item1.png';
 
 const Product = () => {
     const [visible, setVisible] = useState(false);
@@ -128,17 +129,23 @@ const Product = () => {
                     dynamicHeight="100%"
                 >
                     <div className="relative">
-                        <img style={{ height: '300px', width: '800px', objectFit: 'contain'}} src={equipment?.image_1} alt='' />
+                        <img style={{ height: '300px', width: '800px', objectFit: 'contain'}} src={equipment?.image_1 || equipment?.image || item1} alt={equipment?.title || 'Equipment'} />
                     </div>
+                    {equipment?.image_2 != null && (
                     <div className="relative">
-                        {equipment?.image_2 != null && <img style={{ height: '300px', width: '800px', objectFit: 'contain'}} src={equipment?.image_2} alt='' /> }
+                        <img style={{ height: '300px', width: '800px', objectFit: 'contain'}} src={equipment?.image_2} alt='' />
                     </div>
+                    )}
+                    {equipment?.image_3 != null && (
                     <div className="relative">
-                        {equipment?.image_3 != null && <img style={{ height: '300px', width: '800px', objectFit: 'contain'}} src={equipment?.image_3} alt='' /> }
+                        <img style={{ height: '300px', width: '800px', objectFit: 'contain'}} src={equipment?.image_3} alt='' />
                     </div>
+                    )}
+                    {equipment?.image_4 != null && (
                     <div className="relative">
-                        {equipment?.image_4 != null && <img style={{ height: '300px', width: '800px', objectFit: 'contain'}} src={equipment?.image_4} alt='' /> }
+                        <img style={{ height: '300px', width: '800px', objectFit: 'contain'}} src={equipment?.image_4} alt='' />
                     </div>
+                    )}
                     {
                         equipment?.image_5 != null && 
                     <div className="relative">

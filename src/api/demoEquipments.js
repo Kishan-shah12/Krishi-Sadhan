@@ -39,6 +39,9 @@ export const DEMO_EQUIPMENTS = [
     available_start_time: "06:00",
     available_end_time: "20:00",
     image: item1,
+    image_1: item1,
+    image_2: item2,
+    image_3: home1,
   },
   {
     id: 102,
@@ -59,6 +62,9 @@ export const DEMO_EQUIPMENTS = [
     available_start_time: "05:30",
     available_end_time: "19:30",
     image: item2,
+    image_1: item2,
+    image_2: item1,
+    image_3: slider2,
   },
   {
     id: 103,
@@ -79,6 +85,9 @@ export const DEMO_EQUIPMENTS = [
     available_start_time: "06:00",
     available_end_time: "21:00",
     image: home1,
+    image_1: home1,
+    image_2: slider2,
+    image_3: slider3,
   },
   {
     id: 104,
@@ -99,6 +108,9 @@ export const DEMO_EQUIPMENTS = [
     available_start_time: "06:00",
     available_end_time: "19:00",
     image: slider2,
+    image_1: slider2,
+    image_2: item1,
+    image_3: item2,
   },
   {
     id: 105,
@@ -119,6 +131,9 @@ export const DEMO_EQUIPMENTS = [
     available_start_time: "06:00",
     available_end_time: "18:30",
     image: slider3,
+    image_1: slider3,
+    image_2: home1,
+    image_3: item2,
   },
   {
     id: 106,
@@ -139,5 +154,8 @@ export const DEMO_EQUIPMENTS = [
     available_start_time: "06:00",
     available_end_time: "19:00",
     image: item1,
+    image_1: item1,
+    image_2: slider2,
+    image_3: home1,
   },
 ];
