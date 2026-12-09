@@ -20,7 +20,7 @@ import accepted from '../../img/Accepted.png';
 import rejected from '../../img/Rejected.png';
 import completed from '../../img/completed.png';
 import progress from '../../img/Progress.png';
-import { BookingListRequest, BookingUpdate } from '../../api/bookingAPI';
+import { BookingListRequest, BookingUpdate, getBookingDetail } from '../../api/bookingAPI';
 import { useNavigate, useParams } from 'react-router-dom';
 import Cookies from 'js-cookie';
 import axios from 'axios';
@@ -46,18 +46,15 @@ const BookingRequest = () => {
     const params = useParams();
     console.log(params);
 
-    // useEffect(() => {
-    //     const getDt = async () => {
-    //         const headers = {
-    //             "Content-Type": "application/json",
-    //             Authorization: `Bearer ${Cookies.get('access-token')}`
-    //         };
-    //         const {data} =  await axios.get(`https://krishi-sadhan-app.herokuapp.com/api/booking/detail/${params.id}` , { headers });
-    //         console.log(data);
-    //         setOutput(data);
-    //     }
-    //     getDt();
-    // }, [])
+    useEffect(() => {
+        const getDt = async () => {
+            const res = await getBookingDetail(params.id);
+            if (res?.data) {
+                setOutput(res.data);
+            }
+        };
+        getDt();
+    }, [params.id]);
     
     console.log(output, "output");
 
@@ -79,7 +76,13 @@ const BookingRequest = () => {
                 <div className='m-7'>
                     <div className='flex relative mb-10'>
                         <h1 className='absolute top-0 left-24 font-semibold text-gray-500 text-lg'>Booking Details</h1>
-                        <p className='absolute top-0 right-24 text-[#68AC5D] font-semibold text-md'><i className="pr-2 fa-solid fa-arrow-left-long"></i> <span>Back</span></p>
+                        <button
+                            type="button"
+                            onClick={() => navigate('/booking-history')}
+                            className='absolute top-0 right-24 text-[#68AC5D] font-semibold text-md cursor-pointer hover:underline'
+                        >
+                            <i className="pr-2 fa-solid fa-arrow-left-long"></i> <span>Back</span>
+                        </button>
                     </div>
 
                     <div className="flex flex-col border-b-2 pb-6">
@@ -112,22 +115,22 @@ const BookingRequest = () => {
                                 <tbody>
                                     <tr className="bg-white py-6">
                                         <td className="text-gray-600 font-normal text-center text-md px-6 py-4 whitespace-nowrap">
-                                            24/02/2021
+                                            {output?.created_at ? output.created_at.slice(0, 10) : (output?.start_date || "-")}
                                         </td>
                                         <td className="text-gray-600 font-normal text-center text-md px-6 py-4 whitespace-nowrap">
-                                            58749132
+                                            {output?.booking_id || `KS-${params.id}`}
                                         </td>
                                         <td className="text-gray-600 font-normal text-center text-md px-6 py-4 whitespace-nowrap">
-                                            JCB Machine
+                                            {output?.equipment?.title || "Equipment"}
                                         </td>
                                         <td className="text-gray-600 font-normal text-center text-md px-6 py-4 whitespace-nowrap">
-                                            Parth Sharma 
+                                            {output?.equipment?.manufacturer || "-"}
                                         </td>
                                         <td className="text-gray-600 font-normal text-center text-md px-6 py-4 whitespace-nowrap">
-                                           <span style={{height: '12px', width: '12px', background: '#FFD233'}}></span> Pending
+                                           <span style={{height: '12px', width: '12px', background: '#FFD233'}}></span> {output?.status || "Pending"}
                                         </td>
                                         <td className="text-gray-600 font-normal text-center text-md px-6 py-4 whitespace-nowrap">
-                                            26/02 - 28/3/2020
+                                            {output?.start_date && output?.end_date ? `${output.start_date} to ${output.end_date}` : "-"}
                                         </td>
                                     </tr>
                                 </tbody>
@@ -261,22 +264,28 @@ const BookingRequest = () => {
                                 <tbody>
                                     <tr className="bg-white py-6">
                                         <td className="text-gray-700 font-medium text-center text-md px-6 py-4 whitespace-nowrap">
-                                            EQ896
+                                            {output?.equipment?.id ? `EQ-${output.equipment.id}` : `EQ-${params.id}`}
                                         </td>
                                         <td className="text-gray-700 font-medium text-center text-md px-6 py-4 whitespace-nowrap">
-                                            Shovel
+                                            {output?.equipment?.title || "Equipment"}
                                         </td>
                                         <td className="text-gray-600 font-normal text-center text-md px-6 py-4 whitespace-nowrap">
-                                            862.56
+                                            {output?.equipment?.daily_rental ? `Rs ${output.equipment.daily_rental}` : "-"}
                                         </td>
                                         <td className="text-gray-600 font-normal text-center text-md px-6 py-4 whitespace-nowrap">
-                                            John Dheer
+                                            {output?.equipment?.manufacturer || "-"}
                                         </td>
                                         <td className="text-gray-600 font-normal text-center text-md px-6 py-4 whitespace-nowrap">
-                                            862.56
+                                            {output?.equipment?.daily_rental ? `Rs ${output.equipment.daily_rental}` : "-"}
                                         </td>
                                         <td className="text-[#68AC5D] font-medium text-center text-md px-6 py-4 whitespace-nowrap">
-                                            <button onClick={navigate(`/product/${params.id}`)}>View Details </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => navigate(`/product/${output?.equipment?.id || params.id}`)}
+                                                className="cursor-pointer hover:underline"
+                                            >
+                                                View Details
+                                            </button>
                                         </td>
                                     </tr>
                                 </tbody>

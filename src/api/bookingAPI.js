@@ -218,15 +218,22 @@ export const createBooking = async (
 };
 
 export const getBookingDetail = async (id) => {
+  const localMatch = readLocalBookings().find(
+    (b) => String(b.id) === String(id)
+  );
   if (isSupabaseConfigured()) {
     try {
       const res = await axios.get(
         `${SUPABASE_URL}/rest/v1/bookings?id=eq.${encodeURIComponent(id)}&select=*`,
         { headers: getSupabaseHeaders(Cookies.get("access-token")) }
       );
-      return { ...res, data: res.data?.[0] || null };
+      const row = res.data?.[0] || localMatch || null;
+      const enriched = row ? (await enrichBookings([row]))[0] : null;
+      return { ...res, data: enriched };
     } catch (error) {
       console.log("Error while calling getBookingDetail Supabase API", error);
+      const enriched = localMatch ? (await enrichBookings([localMatch]))[0] : null;
+      return { data: enriched };
     }
   }
     try {
@@ -234,9 +241,12 @@ export const getBookingDetail = async (id) => {
             "Content-Type": "application/json",
             Authorization: `Bearer ${Cookies.get('access-token')}`
         };
-        return await instance.get(`/api/booking/detail/${id}/` , { headers });
+        const res = await instance.get(`/api/booking/detail/${id}/` , { headers });
+        return res?.data ? res : { data: localMatch ? (await enrichBookings([localMatch]))[0] : null };
     } catch(error) {
         console.log('Error while calling getBookingDetail API', error);
+        const enriched = localMatch ? (await enrichBookings([localMatch]))[0] : null;
+        return { data: enriched };
     }
 }
 
