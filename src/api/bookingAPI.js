@@ -22,21 +22,84 @@ import {
   getSupabaseHeaders,
   isSupabaseConfigured,
 } from "../supabase";
+import { DEMO_EQUIPMENTS } from "./demoEquipments";
 
 const url = API_BASE_URL;
+const LOCAL_BOOKINGS_KEY = "krishi_demo_bookings";
+
+const readLocalBookings = () => {
+  try {
+    return JSON.parse(localStorage.getItem(LOCAL_BOOKINGS_KEY) || "[]");
+  } catch {
+    return [];
+  }
+};
+
+const saveLocalBooking = (booking) => {
+  try {
+    const existing = readLocalBookings();
+    localStorage.setItem(
+      LOCAL_BOOKINGS_KEY,
+      JSON.stringify([booking, ...existing])
+    );
+  } catch {
+    // ignore storage errors
+  }
+};
+
+const enrichBookings = async (bookings = []) => {
+  let equipMap = new Map(
+    DEMO_EQUIPMENTS.map((item) => [String(item.id), item])
+  );
+
+  if (isSupabaseConfigured()) {
+    try {
+      const equipRes = await axios.get(
+        `${SUPABASE_URL}/rest/v1/equipments?select=*`,
+        { headers: getSupabaseHeaders() }
+      );
+      if (Array.isArray(equipRes.data)) {
+        equipRes.data.forEach((item) => equipMap.set(String(item.id), item));
+      }
+    } catch {
+      // fallback to demo map
+    }
+  }
+
+  return bookings.map((b) => {
+    const equipObj =
+      typeof b.equipment === "object" && b.equipment !== null
+        ? b.equipment
+        : equipMap.get(String(b.equipment)) || {
+            id: b.equipment,
+            title: `Equipment #${b.equipment}`,
+            manufacturer: "Krishi Sadhan",
+          };
+    return {
+      ...b,
+      booking_id: b.booking_id || `KS-${b.id}`,
+      equipment: equipObj,
+    };
+  });
+};
 
 export const getBooking = async () => {
+  const localBookings = readLocalBookings();
   if (isSupabaseConfigured()) {
     try {
       const uuid = Cookies.get("uuid");
       const token = Cookies.get("access-token");
       const filter = uuid ? `&user_id=eq.${encodeURIComponent(uuid)}` : "";
-      return await axios.get(
+      const res = await axios.get(
         `${SUPABASE_URL}/rest/v1/bookings?select=*${filter}&order=id.desc`,
         { headers: getSupabaseHeaders(token) }
       );
+      const dbRows = Array.isArray(res.data) ? res.data : [];
+      const merged = dbRows.length > 0 ? dbRows : localBookings;
+      return { ...res, data: await enrichBookings(merged) };
     } catch (error) {
       console.log("Error while calling getBooking Supabase API", error);
+      return { data: await enrichBookings(localBookings) };
     }
   }
   try {
@@ -44,13 +107,31 @@ export const getBooking = async () => {
       "Content-Type": "application/json",
       Authorization: `Bearer ${Cookies.get("access-token")}`,
     };
-    return await instance.get("/api/booking/", { headers });
+    const res = await instance.get("/api/booking/", { headers });
+    return res?.data ? res : { data: await enrichBookings(localBookings) };
   } catch (error) {
     console.log("Error while calling getBookings API", error);
+    return { data: await enrichBookings(localBookings) };
   }
 };
 
 export const getBookingOwner = async () => {
+  const localBookings = readLocalBookings();
+  if (isSupabaseConfigured()) {
+    try {
+      const token = Cookies.get("access-token");
+      const res = await axios.get(
+        `${SUPABASE_URL}/rest/v1/bookings?select=*&order=id.desc`,
+        { headers: getSupabaseHeaders(token) }
+      );
+      const dbRows = Array.isArray(res.data) ? res.data : [];
+      const merged = dbRows.length > 0 ? dbRows : localBookings;
+      return { ...res, data: await enrichBookings(merged) };
+    } catch (error) {
+      console.log("Error while calling getBookingOwner Supabase API", error);
+      return { data: await enrichBookings(localBookings) };
+    }
+  }
   try {
     const headers = {
       "Content-Type": "application/json",
@@ -59,6 +140,7 @@ export const getBookingOwner = async () => {
     return await instance.get("/api/booking/request/", { headers });
   } catch (error) {
     console.log("Error while calling getBookings API", error);
+    return { data: await enrichBookings(localBookings) };
   }
 };
 
@@ -69,14 +151,26 @@ export const createBooking = async (
   start_time,
   end_time
 ) => {
+  const userId = Cookies.get("uuid") || null;
+  const fallbackBooking = {
+    id: Date.now(),
+    equipment: String(equipment),
+    user_id: userId,
+    start_date,
+    end_date,
+    start_time,
+    end_time,
+    status: "Pending",
+    created_at: new Date().toISOString(),
+  };
+
   if (isSupabaseConfigured()) {
     try {
       const token = Cookies.get("access-token");
-      const userId = Cookies.get("uuid");
-      return await axios.post(
+      const res = await axios.post(
         `${SUPABASE_URL}/rest/v1/bookings`,
         {
-          equipment,
+          equipment: String(equipment),
           user_id: userId,
           start_date,
           end_date,
@@ -91,9 +185,14 @@ export const createBooking = async (
           },
         }
       );
+      if (Array.isArray(res.data) && res.data.length > 0) {
+        return res;
+      }
     } catch (error) {
       console.log("Error while calling createBooking Supabase API", error);
     }
+    saveLocalBooking(fallbackBooking);
+    return { data: [fallbackBooking] };
   }
   try {
     const headers = {
@@ -113,6 +212,8 @@ export const createBooking = async (
     );
   } catch (error) {
     console.log("Error while calling createBooking API", error);
+    saveLocalBooking(fallbackBooking);
+    return { data: [fallbackBooking] };
   }
 };
 

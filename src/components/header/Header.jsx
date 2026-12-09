@@ -72,6 +72,12 @@ const Header = () => {
               Add Product
             </li>
             <li
+              className="text-lg cursor-pointer font-semibold text-[#219653] hover:opacity-90 ml-6 mr-1.5"
+              onClick={() => navigate("/booking-history")}
+            >
+              Booking History
+            </li>
+            <li
               onClick={() => navigate("/help")}
               className="text-lg cursor-pointer font-semibold text-[#219653] hover:opacity-90 ml-6 mr-1.5"
             >

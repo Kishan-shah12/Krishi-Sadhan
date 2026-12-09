@@ -336,24 +336,28 @@ const BookingHistory = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {Data?.map((item, i) => {
+                      {(all ? Data : items)?.map((item, i) => {
                         return (
                           <tr
                             key={i}
                             className="bg-white border-b text-center hover:bg-gray-100"
                           >
-                            <td className="py-1 text-lg">
-                              {format(new Date(item.created_at), "yyyy-MM-dd")}
+                            <td className="py-2 text-lg">
+                              {item.created_at
+                                ? format(new Date(item.created_at), "yyyy-MM-dd")
+                                : item.start_date || "-"}
                             </td>
-                            <td className="py-1 text-lg">{item.booking_id}</td>
-                            <td className="py-1 text-lg">
-                              {item.equipment.title}
+                            <td className="py-2 text-lg">
+                              {item.booking_id || `KS-${item.id}`}
                             </td>
-                            <td className="py-1 text-lg">
-                              {item.equipment.manufacturer}
+                            <td className="py-2 text-lg">
+                              {item.equipment?.title || `Equipment #${item.equipment}`}
                             </td>
-                            <td className="py-1 text-lg">{item.status}</td>
-                            <td className="py-1 text-lg">
+                            <td className="py-2 text-lg">
+                              {item.equipment?.manufacturer || "-"}
+                            </td>
+                            <td className="py-2 text-lg">{item.status}</td>
+                            <td className="py-2 text-lg">
                               <button
                                 onClick={() =>
                                   navigate(`/bookingRequest/${item.id}`)
