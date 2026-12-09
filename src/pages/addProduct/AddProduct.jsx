@@ -24,19 +24,44 @@ import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
 
+const DEFAULT_BRANDS = [
+  { id: "Mahindra", name: "Mahindra" },
+  { id: "John Deere", name: "John Deere" },
+  { id: "CLAAS India", name: "CLAAS India" },
+  { id: "Sonalika", name: "Sonalika" },
+  { id: "Swaraj", name: "Swaraj" },
+  { id: "Kubota", name: "Kubota" },
+  { id: "Escorts", name: "Escorts" },
+];
+
+const DEFAULT_EQUIPMENT_TYPES = [
+  "Tractor",
+  "Harvester",
+  "Rotavator",
+  "Seeder",
+  "Power Tiller",
+  "Cultivator",
+  "Sprayer",
+  "Thresher",
+];
+
 const AddProduct = () => {
   const [visible, setVisible] = useState(false);
   const [startDate, setStartDate] = useState(new Date());
   const [equipments, setEquipments] = useState([]);
-  const [brands, setBrands] = useState([]);
+  const [brands, setBrands] = useState(DEFAULT_BRANDS);
+  const [isCustomManufacturer, setIsCustomManufacturer] = useState(false);
+  const [customManufacturer, setCustomManufacturer] = useState("");
+  const [isCustomEquipmentType, setIsCustomEquipmentType] = useState(false);
+  const [customEquipmentType, setCustomEquipmentType] = useState("");
   const [endDate, setEndDate] = useState(new Date());
   const navigate = useNavigate();
   const [data, setData] = useState({
     owner: 54,
-    manufacturer: 0,
+    manufacturer: "",
     title: "",
     description: "",
-    equipment_type: 1,
+    equipment_type: "",
     available_start_time: new Date().toISOString().slice(0, 10),
     available_end_time: new Date().toISOString().slice(0, 10),
     equipment_location: "",
@@ -59,14 +84,14 @@ const AddProduct = () => {
 
   useEffect(() => {
     const getEquipment = async () => {
-      const { data } = await getEquips();
-      setEquipments(data);
-      // console.log(data);
+      const res = await getEquips();
+      if (res?.data) setEquipments(res.data);
     };
     const getBrand = async () => {
-      const { data } = await getBrands();
-      setBrands(data);
-      // console.log(data);
+      const res = await getBrands();
+      if (Array.isArray(res?.data) && res.data.length > 0) {
+        setBrands(res.data);
+      }
     };
     getEquipment();
     getBrand();
@@ -75,9 +100,9 @@ const AddProduct = () => {
   const handleCreateEquipment = async (e) => {
     e.preventDefault();
     const res = await createEquipment(data);
-    if (res.data.success) {
-      alert(res.data.message);
-      navigate("/booking-history");
+    if (res?.data?.success || (Array.isArray(res?.data) && res.data.length > 0)) {
+      alert(res?.data?.message || "Equipment added successfully!");
+      navigate("/Dashboard");
     }
     console.log(data);
     console.log(res);
@@ -137,20 +162,44 @@ const AddProduct = () => {
                 Manufacturer*
               </label>
               <select
-                onChange={(e) =>
-                  setData({ ...data, manufacturer: e.target.value })
-                }
-                className="w-32"
+                value={isCustomManufacturer ? "__other__" : data.manufacturer}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === "__other__") {
+                    setIsCustomManufacturer(true);
+                    setData({ ...data, manufacturer: customManufacturer });
+                  } else {
+                    setIsCustomManufacturer(false);
+                    setData({ ...data, manufacturer: val });
+                  }
+                }}
+                className="w-1/2 border rounded py-2 px-2 text-gray-700"
               >
-                <option disabled>Choose Brand</option>
+                <option value="" disabled>
+                  Choose Brand
+                </option>
                 {brands.map((item, i) => {
                   return (
-                    <option key={i} value={item.id}>
+                    <option key={i} value={item.name || item.id}>
                       {item.name}
                     </option>
                   );
                 })}
+                <option value="__other__">Other (Write manually)</option>
               </select>
+              {isCustomManufacturer && (
+                <input
+                  type="text"
+                  placeholder="Enter Manufacturer Name*"
+                  value={customManufacturer}
+                  onChange={(e) => {
+                    setCustomManufacturer(e.target.value);
+                    setData({ ...data, manufacturer: e.target.value });
+                  }}
+                  required
+                  className="mt-2 appearance-none block w-1/2 border rounded py-2 px-2 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                />
+              )}
             </div>
             <div className="w-1/2 md:w-1/2 px-3 border p-2">
               <label
@@ -216,20 +265,47 @@ const AddProduct = () => {
                 Equipment Type*
               </label>
               <select
-                onChange={(e) =>
-                  setData({ ...data, equipment_type: e.target.value })
-                }
-                className="w-32"
+                value={isCustomEquipmentType ? "__other__" : data.equipment_type}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === "__other__") {
+                    setIsCustomEquipmentType(true);
+                    setData({ ...data, equipment_type: customEquipmentType });
+                  } else {
+                    setIsCustomEquipmentType(false);
+                    setData({ ...data, equipment_type: val });
+                  }
+                }}
+                className="w-1/2 border rounded py-2 px-2 text-gray-700"
               >
-                <option disabled>Choose Equipment Type</option>
-                {equipments.map((item, i) => {
-                  return (
-                    <option key={i} value={item.id}>
-                      {item.title}
-                    </option>
-                  );
-                })}
+                <option value="" disabled>
+                  Choose Equipment Type
+                </option>
+                {DEFAULT_EQUIPMENT_TYPES.map((type, i) => (
+                  <option key={`default-${i}`} value={type}>
+                    {type}
+                  </option>
+                ))}
+                {equipments?.map((item, i) => (
+                  <option key={i} value={item.title || item.id}>
+                    {item.title}
+                  </option>
+                ))}
+                <option value="__other__">Other (Write manually)</option>
               </select>
+              {isCustomEquipmentType && (
+                <input
+                  type="text"
+                  placeholder="Enter Equipment Type*"
+                  value={customEquipmentType}
+                  onChange={(e) => {
+                    setCustomEquipmentType(e.target.value);
+                    setData({ ...data, equipment_type: e.target.value });
+                  }}
+                  required
+                  className="mt-2 appearance-none block w-1/2 border rounded py-2 px-2 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                />
+              )}
             </div>
 
             <div className="w-1/2 md:w-1/2 px-3 border p-2">
