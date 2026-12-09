@@ -22,22 +22,33 @@ import {
   getSupabaseHeaders,
   isSupabaseConfigured,
 } from "../supabase";
+import { DEMO_EQUIPMENTS } from "./demoEquipments";
 
 export const getEquips = async () => {
   if (isSupabaseConfigured()) {
     try {
-      return await rawAxios.get(
+      const res = await rawAxios.get(
         `${SUPABASE_URL}/rest/v1/equipments?select=*&order=id.desc`,
         { headers: getSupabaseHeaders() }
       );
+      if (Array.isArray(res.data) && res.data.length > 0) {
+        return res;
+      }
+      return { data: DEMO_EQUIPMENTS };
     } catch (error) {
       console.log("Error while calling getEquips Supabase API", error);
+      return { data: DEMO_EQUIPMENTS };
     }
   }
   try {
-    return await axios.get("/api/equipment");
+    const res = await axios.get("/api/equipment");
+    if (Array.isArray(res?.data) && res.data.length > 0) {
+      return res;
+    }
+    return { data: DEMO_EQUIPMENTS };
   } catch (error) {
     console.log("Error while calling getEquips API", error);
+    return { data: DEMO_EQUIPMENTS };
   }
 };
 
@@ -60,21 +71,25 @@ export const getBrands = async () => {
 // /api/brand/
 
 export const getEquip = async (id) => {
+  const demoMatch = DEMO_EQUIPMENTS.find((item) => String(item.id) === String(id));
   if (isSupabaseConfigured()) {
     try {
       const res = await rawAxios.get(
         `${SUPABASE_URL}/rest/v1/equipments?id=eq.${encodeURIComponent(id)}&select=*`,
         { headers: getSupabaseHeaders() }
       );
-      return { ...res, data: res.data?.[0] || null };
+      return { ...res, data: res.data?.[0] || demoMatch || null };
     } catch (error) {
       console.log("Error while calling getEquip Supabase API", error);
+      return { data: demoMatch || null };
     }
   }
   try {
-    return await axios.get(`/api/equipment/${id}`);
+    const res = await axios.get(`/api/equipment/${id}`);
+    return res?.data ? res : { data: demoMatch || null };
   } catch (error) {
     console.log("Error while calling getEquip API", error);
+    return { data: demoMatch || null };
   }
 };
 
